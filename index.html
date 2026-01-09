@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你，今天睡好了吗？ | 中国睡眠健康数据报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;800&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+    <style>
+        /* 基础样式变量 */
+        :root {
+            --primary-blue: #1a5fb4;
+            --secondary-blue: #3584e4;
+            --accent-blue: #62a0ea;
+            --vibrant-blue: #99c1f1;
+            --gradient-start: #0a1f3e;
+            --gradient-end: #1c3b6a;
+            --vibrant-orange: #ff7800;
+            --vibrant-purple: #9141ac;
+            --vibrant-green: #26a269;
+            --vibrant-red: #c01c28;
+            --vibrant-yellow: #f5c211;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #f0f0f0;
+            --light-text: #b0b0b0;
+            --title-font: 'Zhi Mang Xing', cursive;
+            --accent-font: 'Ma Shan Zheng', cursive;
+            --body-font: 'Noto Sans SC', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--body-font);
+            line-height: 1.7;
+            color: var(--text-color);
+            /* 使用星空月亮蓝色睡眠风格背景图 */
+            background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 深色遮罩层 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 15, 40, 0.85) 0%, rgba(25, 40, 80, 0.7) 100%);
+            z-index: -1;
+        }
+
+        header {
+            background: 
+                linear-gradient(135deg, var(--gradient-start), var(--gradient-end)),
+                url('https://images.unsplash.com/photo-1505506874110-6a7a69069a08?ixlib=rb-4.0.3&auto=format&fit=crop&w=2067&q=80');
+            background-blend-mode: overlay;
+            background-size: cover;
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-bottom: 4px solid var(--vibrant-blue);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: var(--title-font);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 15px rgba(99, 193, 241, 0.7);
+            letter-spacing: 3px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--vibrant-blue), transparent);
+            border-radius: 2px;
+        }
+
+        .subtitle {
+            font-family: var(--accent-font);
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: var(--vibrant-blue);
+            text-shadow: 0 0 10px rgba(99, 193, 241, 0.5);
+        }
+
+        .date-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #333;
+        }
+
+        .section-title {
+            font-family: var(--accent-font);
+            font-size: 2rem;
+            color: var(--primary-blue);
+            margin-bottom: 2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px dashed var(--vibrant-blue);
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .section-title i {
+            margin-right: 15px;
+            font-size: 1.6rem;
+            color: var(--vibrant-purple);
+            background: rgba(145, 65, 172, 0.1);
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .section-intro {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            text-align: justify;
+            margin-bottom: 1.5rem;
+        }
+
+        .text-block {
+            margin-bottom: 2rem;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, transparent 0%, rgba(99, 193, 241, 0.2) 50%, transparent 100%);
+            padding: 0 5px;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 2.5rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(26, 95, 180, 0.1);
+            position: relative;
+        }
+
+        .chart-title {
+            font-family: var(--accent-font);
+            font-size: 1.3rem;
+            color: var(--primary-blue);
+            margin-bottom: 1.2rem;
+            text-align: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(26, 95, 180, 0.1);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px; /* 减小图表高度 */
+            margin: 0 auto;
+        }
+
+        .data-source {
+            font-size: 0.75rem;
+            color: #888;
+            text-align: right;
+            margin-top: 0.8rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .decorative-image {
+            display: block;
+            margin: 1rem auto;
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .conclusion {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(26, 95, 180, 0.1) 0%, rgba(53, 132, 228, 0.05) 100%);
+            border-radius: 15px;
+            padding: 3rem;
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conclusion h3 {
+            font-family: var(--title-font);
+            font-size: 2.2rem;
+            color: var(--primary-blue);
+            margin-bottom: 2rem;
+        }
+
+        .conclusion p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto 1.5rem;
+            text-align: justify;
+        }
+
+        .sleep-icon {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--vibrant-blue);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .sleep-icon:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            color: var(--vibrant-purple);
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+        }
+
+        .scroll-top:hover {
+            background: var(--secondary-blue);
+            transform: translateY(-3px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section {
+                padding: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.6rem;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .data-highlight {
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 120, 0, 0.2) 50%, transparent 100%);
+            padding: 0 5px;
+            font-weight: 600;
+            color: var(--vibrant-orange);
+        }
+
+        .flex-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 2.5rem 0;
+        }
+
+        .flex-item {
+            flex: 1 1 320px;
+            min-width: 300px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .data-table th {
+            background: var(--primary-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background: rgba(26, 95, 180, 0.04);
+        }
+
+        .chart-description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 1.2rem;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            padding: 0 1rem;
+        }
+
+        .report-banner {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 2rem 0 3rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, rgba(26, 95, 180, 0.1) 0%, rgba(53, 132, 228, 0.05) 100%);
+            border-radius: 12px;
+            padding: 1.8rem;
+            margin: 2rem 0;
+            text-align: center;
+            border-left: 5px solid var(--vibrant-blue);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats-value {
+            font-family: var(--accent-font);
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            font-size: 1.1rem;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+        }
+
+        .stats-description {
+            font-size: 0.95rem;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        .age-comparison-chart {
+            max-height: 350px;
+        }
+
+        .activity-comparison-chart {
+            max-height: 380px;
+        }
+
+        .sub-section-title {
+            font-family: var(--body-font);
+            font-size: 1.4rem;
+            color: var(--primary-blue);
+            margin: 2.5rem 0 1.5rem;
+            padding-left: 0.5rem;
+            border-left: 4px solid var(--vibrant-blue);
+        }
+
+        .spacer {
+            height: 1.5rem;
+        }
+
+        .medium-spacer {
+            height: 2.5rem;
+        }
+
+        .large-spacer {
+            height: 3.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 返回顶部按钮 -->
+    <div class="scroll-top" id="scrollTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <!-- 页面头部 -->
+    <header>
+        <div class="header-content">
+            <h1>你，今天睡好了吗？</h1>
+            <p class="subtitle">2025年世界睡眠日中国年度主题：睡眠健康，优先之选</p>
+            <div class="date-tag">数据来源：《2025年中国睡眠健康调查报告》</div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <div class="container">
+        <!-- 导语部分 -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-moon"></i> 导语</h2>
+            
+            <div class="text-block">
+                <p class="intro-text">睡眠是人体生理需求的核心组成部分，与健康状况、工作效率、情绪状态直接相关。随着2025年社会节奏持续加快、数字化生活渗透加深、工作模式（如远程办公、弹性工时）迭代，国民睡眠场景和睡眠习惯发生显著变化——熬夜、失眠、睡眠质量下降等问题逐渐成为<span class="highlight">全民关注的健康痛点</span>。</p>
+                
+                <p class="intro-text">根据《中国睡眠研究报告2025》（2012~2024年中国睡眠指数），从2012年到2024年中国睡眠指数的变化曲线，清晰地呈现出整体下行的趋势，伴随睡眠指数下滑的，是睡眠时长的波动与入睡时间的持续延后，日出而作、日落而息的传统作息，早已在现代生活的冲击下逐渐失守。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表1：睡眠指数变化曲线 -->
+            <div class="chart-container">
+                <h3 class="chart-title">2012-2024年中国睡眠指数变化趋势</h3>
+                <p class="chart-description">睡眠指数整体呈波动下降趋势，显示国民睡眠质量面临挑战。2020年受疫情影响，睡眠指数出现明显下降。</p>
+                <div class="chart-wrapper">
+                    <canvas id="sleepIndexChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《中国睡眠研究报告2025》（2012~2024年中国睡眠指数）</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <!-- 睡眠数据表格 -->
+            <h3 class="sub-section-title">2012-2024年睡眠关键指标</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>年份</th>
+                        <th>睡眠指数（百分制）</th>
+                        <th>睡眠时长（小时）</th>
+                        <th>入睡时间</th>
+                        <th>起床时间</th>
+                    </tr>
+                </thead>
+                <tbody id="sleepDataTable">
+                    <!-- 表格数据将通过JavaScript动态填充 -->
+                </tbody>
+            </table>
+            <p class="data-source" style="text-align: left; margin-top: 0.5rem;">来源：皮书数据库</p>
+        </section>
+
+        <!-- 第一部分：睡眠现状画像 -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-bed"></i> 睡眠现状画像：时长不足，困扰普遍</h2>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">各年龄段人群睡眠时长</h3>
+                <p class="intro-text">成年人建议每日睡眠时长为<span class="data-highlight">7-9小时</span>，但数据显示，我国各年龄段人群的平均睡眠时长均未达到这一标准。其中<span class="data-highlight">36-45岁人群</span>睡眠时长最短，仅为<span class="data-highlight">6.74小时</span>；即便是睡眠相对充足的66岁及以上群体，平均时长也仅6.97小时，刚接近建议值的下限。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表2：各年龄段睡眠时长 -->
+            <div class="chart-container">
+                <h3 class="chart-title">各年龄段平均睡眠时长对比</h3>
+                <p class="chart-description">所有年龄段平均睡眠时长均未达到7-9小时的推荐标准，中年人群体睡眠时间最短。</p>
+                <div class="chart-wrapper">
+                    <canvas id="ageSleepChart"></canvas>
+                </div>
+                <p class="data-source">来源：《2025中国睡眠健康研究白皮书》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <!-- 睡眠时长分布 -->
+            <div class="flex-container">
+                <div class="flex-item">
+                    <h3 class="sub-section-title">平均睡眠时长分布</h3>
+                    <p class="intro-text">从整体分布来看，<span class="data-highlight">26%的人</span>每日睡眠时长不足6小时，属于"严重睡眠不足"；<span class="data-highlight">55%的人</span>睡眠时长在6-8小时之间，处于"基本达标但仍偏短"的状态；仅有<span class="data-highlight">19%的人</span>能享有超过8小时的充足睡眠。"夜晚有点短"，成为大多数人的共同感受。</p>
+                    
+                    <div class="spacer"></div>
+                    
+                    <!-- 图表3：睡眠时长分布 -->
+                    <div class="chart-container">
+                        <h4 class="chart-title">睡眠时长分布比例</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="sleepDurationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-item">
+                    <h3 class="sub-section-title">睡眠困扰类型</h3>
+                    <p class="intro-text">睡眠不足之外，各类睡眠困扰更让不少人"睡不好"。在众多困扰中，<span class="data-highlight">"易醒/早醒"</span>最为普遍，占比达16%；<span class="data-highlight">"入睡困难"</span>紧随其后，14%的人面临"翻来覆去睡不着"的难题。</p>
+                    
+                    <div class="spacer"></div>
+                    
+                    <!-- 图表4：睡眠困扰类型 -->
+                    <div class="chart-container">
+                        <h4 class="chart-title">睡眠困扰类型分布</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="sleepProblemChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">睡眠困扰频次</h3>
+                <p class="intro-text">从发生频次来看，仅<span class="data-highlight">3%的人</span>表示从未有过睡眠困扰，<span class="data-highlight">65%的人</span>每周会遭遇1-2次睡眠问题，睡眠困扰已不再是少数人的"偶然经历"，而是覆盖超九成人群的普遍现象。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表5：睡眠困扰频次 -->
+            <div class="chart-container">
+                <h4 class="chart-title">睡眠困扰发生频次</h4>
+                <div class="chart-wrapper">
+                    <canvas id="sleepFrequencyChart"></canvas>
+                </div>
+                <p class="data-source">来源：《2025中国睡眠健康研究白皮书》</p>
+            </div>
+        </section>
+
+        <!-- 第二部分：上床时间与入睡时间分析 -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-clock"></i> 上床与入睡：71分钟的"睡眠鸿沟"</h2>
+            
+            <!-- 核心数据总览 -->
+            <div class="stats-card">
+                <div class="stats-value">71分钟</div>
+                <div class="stats-label">上床到入睡的平均间隔时间</div>
+                <p class="stats-description">中国18岁及以上人群平均上床时间为22:04，平均入睡时间为23:15，两者相差71分钟（1小时11分钟），表明国人普遍存在"上床后难以立即入睡"的情况。</p>
+            </div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">各年龄段上床与入睡时间对比</h3>
+                <p class="intro-text">数据显示，不同年龄段人群的上床和入睡时间存在显著差异。<span class="data-highlight">00后(15-24岁)</span>平均上床时间最晚（22:48），入睡时间也最晚（23:57），而<span class="data-highlight">65岁以上人群</span>上床时间最早（21:32）。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表6：各年龄段上床入睡时间对比 -->
+            <div class="chart-container">
+                <h3 class="chart-title">各年龄段上床与入睡时间对比</h3>
+                <p class="chart-description">00后群体上床和入睡时间均最晚，65岁以上人群上床时间最早，但入睡时间仍较晚。</p>
+                <div class="chart-wrapper">
+                    <canvas id="bedSleepTimeChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《2025年中国睡眠健康调查报告》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">闭眼-入睡时间分析</h3>
+                <p class="intro-text">从闭眼到入睡的时间分布来看，<span class="data-highlight">超过一半的65岁以上老年人</span>需要30分钟以上才能入睡（占比52.6%），而全国平均也有28.3%的人群需要30分钟以上。仅有8.2%的人能在5分钟内快速入睡。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表7：闭眼-入睡时间分布 -->
+            <div class="chart-container">
+                <h4 class="chart-title">各群体闭眼-入睡时间分布</h4>
+                <div class="chart-wrapper">
+                    <canvas id="closeEyeSleepChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《2025年中国睡眠健康调查报告》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">上床后活动：手机成"睡眠杀手"</h3>
+                <p class="intro-text">在上床至入睡的间隔期内，<span class="data-highlight">68.3%的国人</span>会刷手机（社交/短视频/资讯），其中00后占比高达89.1%。而65岁以上人群则以看电视为主（56.3%）。睡前刷手机已成为影响入睡的主要因素。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表8：上床后活动分析 -->
+            <div class="chart-container">
+                <h4 class="chart-title">上床后主要活动类型对比</h4>
+                <p class="chart-description">00后群体刷手机比例最高，65岁以上人群以看电视为主，活动类型呈现明显的年龄差异。</p>
+                <div class="chart-wrapper">
+                    <canvas id="bedActivityChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《2025年中国睡眠健康调查报告》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div class="flex-container">
+                <div class="flex-item">
+                    <h3 class="sub-section-title">手机使用时长与入睡间隔</h3>
+                    <p class="intro-text">数据显示，睡前刷手机时长与入睡间隔呈正相关：刷手机超过60分钟的人群，平均入睡间隔达98分钟；不刷手机的人群，平均入睡间隔仅为32分钟。</p>
+                    
+                    <div class="spacer"></div>
+                    
+                    <!-- 图表9：手机使用与入睡间隔 -->
+                    <div class="chart-container">
+                        <h4 class="chart-title">刷手机时长与入睡间隔关系</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="phoneSleepIntervalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-item">
+                    <h3 class="sub-section-title">活动类型与闭眼-入睡时间</h3>
+                    <p class="intro-text">睡前进行高强度脑力活动（如处理工作）的人群，闭眼-入睡时间比进行放松活动（如冥想）的人群长40%以上。前者平均需要31分钟入睡，后者仅需22分钟。</p>
+                    
+                    <div class="spacer"></div>
+                    
+                    <!-- 图表10：活动类型与入睡时间 -->
+                    <div class="chart-container">
+                        <h4 class="chart-title">不同活动类型对入睡时间的影响</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="activitySleepTimeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第三部分：睡眠质量自评分析 -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-star-half-alt"></i> 睡眠质量自评：近半数国人不满意</h2>
+            
+            <!-- 睡眠质量自评数据 -->
+            <div class="stats-card">
+                <div class="stats-value">46.1%</div>
+                <div class="stats-label">国人对自身睡眠质量不满意比例</div>
+                <p class="stats-description">全国仅15.2%的人群自评睡眠质量为优秀，而65岁以上人群不满意比例最高（60.9%），00后不满意比例也达51.0%。</p>
+            </div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">各群体睡眠质量自评分布</h3>
+                <p class="intro-text">年龄与自评睡眠质量呈现负相关：65岁以上人群不满意比例最高（60.9%），优秀占比最低（8.9%）。年轻群体的睡眠质量不满多与晚睡、入睡干扰相关，老年人则与睡眠碎片化、入睡困难直接关联。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表11：睡眠质量自评分布 -->
+            <div class="chart-container">
+                <h4 class="chart-title">各群体睡眠质量自评分布</h4>
+                <div class="chart-wrapper">
+                    <canvas id="sleepQualityChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《2025年中国睡眠健康调查报告》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div class="text-block">
+                <h3 class="sub-section-title">睡眠质量与其他指标的关联</h3>
+                <p class="intro-text">自评睡眠质量与闭眼-入睡时间、上床-入睡间隔呈显著负相关：闭眼-入睡时间≤15分钟的人群中，58.3%自评睡眠质量为优秀/良好；闭眼-入睡时间＞30分钟的人群中，67.2%自评质量为一般/较差。</p>
+            </div>
+            
+            <div class="spacer"></div>
+            
+            <!-- 图表12：入睡时间与睡眠质量关联 -->
+            <div class="chart-container">
+                <h4 class="chart-title">入睡时间与睡眠质量满意度关系</h4>
+                <div class="chart-wrapper">
+                    <canvas id="sleepTimeQualityChart"></canvas>
+                </div>
+                <p class="data-source">数据来源：《2025年中国睡眠健康调查报告》</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <!-- 其他相关睡眠数据 -->
+            <h3 class="sub-section-title">其他相关睡眠数据</h3>
+            <div class="flex-container">
+                <div class="flex-item">
+                    <div class="stats-card" style="padding: 1.5rem; height: 100%;">
+                        <div class="stats-value" style="font-size: 1.8rem;">7.12小时</div>
+                        <div class="stats-label">平均睡眠时长</div>
+                        <p class="stats-description" style="font-size: 0.9rem;">男性6.91-7.11小时，女性6.97-7.18小时，农村(7.16小时)略长于城市(7.08小时)</p>
+                    </div>
+                </div>
+                
+                <div class="flex-item">
+                    <div class="stats-card" style="padding: 1.5rem; height: 100%;">
+                        <div class="stats-value" style="font-size: 1.8rem;">6:38</div>
+                        <div class="stats-label">平均睡醒时间</div>
+                        <p class="stats-description" style="font-size: 0.9rem;">平均起床时间：6:40，表明大多数人醒来后会立即起床</p>
+                    </div>
+                </div>
+                
+                <div class="flex-item">
+                    <div class="stats-card" style="padding: 1.5rem; height: 100%;">
+                        <div class="stats-value" style="font-size: 1.8rem;">4.13晚</div>
+                        <div class="stats-label">每周优质睡眠天数</div>
+                        <p class="stats-description" style="font-size: 0.9rem;">反映国人睡眠质量整体不高，每周仅有4晚能获得优质睡眠</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结语部分 -->
+        <section class="conclusion">
+            <h3>结语</h3>
+            
+            <div class="text-block">
+                <p>从数据可以看出，中国国人在睡眠方面面临多重挑战：71分钟的上床-入睡间隔、68.3%的睡前刷手机比例、46.1%的睡眠质量不满意率，这些数字背后是数字化时代对传统睡眠习惯的冲击。特别是00后群体，89.1%的睡前刷手机比例和长达113分钟的上床-入睡间隔，凸显了年轻一代的睡眠困境。</p>
+                
+                <div class="spacer"></div>
+                
+                <p>"睡眠健康，优先之选"不仅是一句口号，更应成为每个人的生活准则。或许，我们可以从这些细节开始做出改变：<span class="highlight">睡前1小时放下手机</span>，选择纸质书阅读或进行放松活动；<span class="highlight">建立规律的作息时间</span>，特别是00后群体需要调整"晚睡晚起"的习惯；<span class="highlight">关注睡眠环境与睡前活动</span>，避免高强度脑力活动影响入睡。</p>
+                
+                <div class="spacer"></div>
+                
+                <p>这些微小的调整，或许就能帮我们一点点缩短那71分钟的"睡眠鸿沟"。毕竟，好的睡眠不是"奢侈品"，而是每个人都能拥有的健康基础。今夜，愿你能卸下疲惫，远离干扰，在规律作息与适度运动的守护下，安然入梦，迎接充满活力的明天。</p>
+            </div>
+            
+            <div class="medium-spacer"></div>
+            
+            <div style="margin-top: 2rem;">
+                <div class="sleep-icon">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="sleep-icon floating">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="sleep-icon">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <div class="sleep-icon floating" style="animation-delay: 0.5s;">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 注册插件
+        Chart.register(ChartDataLabels);
+        
+        // 等待页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 填充睡眠数据表格
+            const sleepData = [
+                {year: 2012, index: 64.30, duration: 8.50, sleepTime: '22:30', wakeTime: '7:00'},
+                {year: 2013, index: 66.50, duration: 7.50, sleepTime: '23:14', wakeTime: '6:44'},
+                {year: 2014, index: 66.70, duration: 8.20, sleepTime: '22:39', wakeTime: '6:40'},
+                {year: 2015, index: 69.00, duration: 8.45, sleepTime: '23:09', wakeTime: '7:39'},
+                {year: 2016, index: 74.20, duration: 8.20, sleepTime: '22:42', wakeTime: '6:54'},
+                {year: 2017, index: 66.26, duration: 7.45, sleepTime: '23:43', wakeTime: '7:13'},
+                {year: 2018, index: 71.24, duration: 7.65, sleepTime: '23:13', wakeTime: '6:52'},
+                {year: 2019, index: 69.20, duration: 6.92, sleepTime: '23:55', wakeTime: '6:30'},
+                {year: 2020, index: 67.50, duration: 6.69, sleepTime: '00:37', wakeTime: '7:19'},
+                {year: 2021, index: 64.78, duration: 7.06, sleepTime: '00:33', wakeTime: '7:37'},
+                {year: 2022, index: 67.77, duration: 7.37, sleepTime: '23:45', wakeTime: '8:28'},
+                {year: 2023, index: 62.61, duration: 7.37, sleepTime: '23:14', wakeTime: '7:15'},
+                {year: 2024, index: 68.74, duration: 7.84, sleepTime: '23:54', wakeTime: '7:01'}
+            ];
+            
+            const tableBody = document.getElementById('sleepDataTable');
+            sleepData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.year}</td>
+                    <td>${item.index}</td>
+                    <td>${item.duration}</td>
+                    <td>${item.sleepTime}</td>
+                    <td>${item.wakeTime}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // 初始化所有图表
+            initializeCharts();
+            
+            // 返回顶部按钮功能
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+            });
+            
+            scrollTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        function createGradient(ctx, color1, color2) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, color1);
+            gradient.addColorStop(1, color2);
+            return gradient;
+        }
+        
+        function initializeCharts() {
+            // 图表1：睡眠指数变化曲线
+            const sleepIndexCtx = document.getElementById('sleepIndexChart').getContext('2d');
+            const sleepIndexGradient = createGradient(sleepIndexCtx, 'rgba(53, 132, 228, 0.8)', 'rgba(53, 132, 228, 0.2)');
+            
+            new Chart(sleepIndexCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: '睡眠指数（百分制）',
+                        data: [64.30, 66.50, 66.70, 69.00, 74.20, 66.26, 71.24, 69.20, 67.50, 64.78, 67.77, 62.61, 68.74],
+                        borderColor: '#1a5fb4',
+                        backgroundColor: sleepIndexGradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.5,
+                        pointBackgroundColor: '#1a5fb4',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(26, 95, 180, 0.9)',
+                            titleFont: {
+                                size: 12
+                            },
+                            bodyFont: {
+                                size: 12
+                            },
+                            padding: 10
+                        },
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 60,
+                            max: 80,
+                            title: {
+                                display: true,
+                                text: '睡眠指数',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+            
+            // 图表2：各年龄段睡眠时长
+            const ageSleepCtx = document.getElementById('ageSleepChart').getContext('2d');
+            new Chart(ageSleepCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['18-25岁', '26-35岁', '36-45岁', '46-55岁', '56-65岁', '66岁及以上'],
+                    datasets: [{
+                        label: '平均睡眠时长（小时）',
+                        data: [6.99, 6.83, 6.74, 6.78, 6.89, 6.97],
+                        backgroundColor: [
+                            'rgba(26, 95, 180, 0.8)',
+                            'rgba(53, 132, 228, 0.8)',
+                            'rgba(98, 160, 234, 0.8)',
+                            'rgba(153, 193, 241, 0.8)',
+                            'rgba(194, 221, 254, 0.8)',
+                            'rgba(230, 242, 255, 0.8)'
+                        ],
+                        borderColor: '#1a5fb4',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            color: '#1a5fb4',
+                            anchor: 'end',
+                            align: 'top',
+                            font: {
+                                weight: 'bold',
+                                size: 11
+                            },
+                            formatter: function(value) {
+                                return value + '小时';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '小时';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 6.5,
+                            max: 7.5,
+                            title: {
+                                display: true,
+                                text: '小时',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表3：睡眠时长分布
+            const sleepDurationCtx = document.getElementById('sleepDurationChart').getContext('2d');
+            new Chart(sleepDurationCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['不足6小时', '6-8小时', '超过8小时'],
+                    datasets: [{
+                        data: [26, 55, 19],
+                        backgroundColor: ['#c01c28', '#26a269', '#1a5fb4'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: {
+                                weight: 'bold',
+                                size: 13
+                            },
+                            formatter: function(value, context) {
+                                return value + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 2000
+                    }
+                }
+            });
+            
+            // 图表4：睡眠困扰类型
+            const sleepProblemCtx = document.getElementById('sleepProblemChart').getContext('2d');
+            const sleepProblemGradient = createGradient(sleepProblemCtx, 'rgba(53, 132, 228, 0.8)', 'rgba(153, 193, 241, 0.8)');
+            
+            new Chart(sleepProblemCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['易醒/早醒', '入睡困难', '夜间如厕', '咳嗽/鼾声高', '其他事情', '做噩梦', '感觉冷', '感觉热', '呼吸不畅', '疼痛不适'],
+                    datasets: [{
+                        label: '占比 (%)',
+                        data: [16, 14, 13, 11, 10, 8, 8, 8, 6, 6],
+                        backgroundColor: sleepProblemGradient,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            color: '#1a5fb4',
+                            anchor: 'end',
+                            align: 'right',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            },
+                            formatter: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 20,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000
+                    }
+                }
+            });
+            
+            // 图表5：睡眠困扰频次
+            const sleepFrequencyCtx = document.getElementById('sleepFrequencyChart').getContext('2d');
+            new Chart(sleepFrequencyCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['无困扰', '<1次/周', '1-2次/周', '3次以上/周'],
+                    datasets: [{
+                        data: [3, 29, 65, 3],
+                        backgroundColor: ['#26a269', '#1a5fb4', '#9141ac', '#c01c28'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: {
+                                weight: 'bold',
+                                size: 12
+                            },
+                            formatter: function(value, context) {
+                                return value + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 2000
+                    }
+                }
+            });
+            
+            // 图表6：各年龄段上床入睡时间对比
+            const bedSleepTimeCtx = document.getElementById('bedSleepTimeChart').getContext('2d');
+            new Chart(bedSleepTimeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['全国平均', '00后(15-24岁)', '65岁以上', '中间年龄层(25-64岁)'],
+                    datasets: [
+                        {
+                            label: '平均上床时间',
+                            data: [22.07, 22.8, 21.53, 22.15], // 转换为24小时制小数
+                            backgroundColor: 'rgba(26, 95, 180, 0.8)',
+                            borderRadius: 5,
+                            borderColor: '#1a5fb4',
+                            borderWidth: 1
+                        },
+                        {
+                            label: '平均入睡时间',
+                            data: [23.25, 23.95, 23.12, 23.25], // 转换为24小时制小数
+                            backgroundColor: 'rgba(145, 65, 172, 0.8)',
+                            borderRadius: 5,
+                            borderColor: '#9141ac',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            color: '#2d2d2d',
+                            anchor: 'center',
+                            align: 'center',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            },
+                            formatter: function(value, context) {
+                                const hour = Math.floor(value);
+                                const minute = Math.round((value - hour) * 60);
+                                return `${hour}:${minute.toString().padStart(2, '0')}`;
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const hour = Math.floor(context.raw);
+                                    const minute = Math.round((context.raw - hour) * 60);
+                                    const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                                    return context.dataset.label + ': ' + timeStr;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 21,
+                            max: 24,
+                            title: {
+                                display: true,
+                                text: '时间（24小时制）',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    const hour = Math.floor(value);
+                                    const minute = Math.round((value - hour) * 60);
+                                    return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                                },
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表7：闭眼-入睡时间分布
+            const closeEyeSleepCtx = document.getElementById('closeEyeSleepChart').getContext('2d');
+            new Chart(closeEyeSleepCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['5分钟内', '5-10分钟', '10-15分钟', '15-20分钟', '20-25分钟', '25-30分钟', '30分钟以上'],
+                    datasets: [
+                        {
+                            label: '全国平均',
+                            data: [8.2, 8.3, 19.3, 16.5, 15.6, 3.8, 28.3],
+                            backgroundColor: 'rgba(26, 95, 180, 0.7)',
+                            borderColor: '#1a5fb4',
+                            borderWidth: 1,
+                            borderRadius: 3
+                        },
+                        {
+                            label: '00后',
+                            data: [5.1, 7.2, 19.4, 14.2, 16.6, 5.1, 32.4],
+                            backgroundColor: 'rgba(255, 120, 0, 0.7)',
+                            borderColor: '#ff7800',
+                            borderWidth: 1,
+                            borderRadius: 3
+                        },
+                        {
+                            label: '65岁以上',
+                            data: [3.7, 4.1, 11.1, 10.6, 8.7, 9.2, 52.6],
+                            backgroundColor: 'rgba(145, 65, 172, 0.7)',
+                            borderColor: '#9141ac',
+                            borderWidth: 1,
+                            borderRadius: 3
+                        },
+                        {
+                            label: '中间年龄层',
+                            data: [9.4, 9.3, 19.8, 17.3, 14.5, 3.9, 25.8],
+                            backgroundColor: 'rgba(38, 162, 105, 0.7)',
+                            borderColor: '#26a269',
+                            borderWidth: 1,
+                            borderRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 60,
+                            title: {
+                                display: true,
+                                text: '占比 (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                },
+                                maxRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 11
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表8：上床后活动分析
+            const bedActivityCtx = document.getElementById('bedActivityChart').getContext('2d');
+            new Chart(bedActivityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['刷手机', '看电视/影视', '阅读', '睡前放松', '处理工作/学习', '其他'],
+                    datasets: [
+                        {
+                            label: '全国平均',
+                            data: [68.3, 23.5, 15.7, 9.2, 7.8, 12.1],
+                            backgroundColor: 'rgba(26, 95, 180, 0.8)',
+                            borderColor: '#1a5fb4',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        },
+                        {
+                            label: '00后',
+                            data: [89.1, 12.4, 8.9, 4.7, 15.2, 5.6],
+                            backgroundColor: 'rgba(255, 120, 0, 0.8)',
+                            borderColor: '#ff7800',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        },
+                        {
+                            label: '65岁以上',
+                            data: [32.7, 56.3, 28.5, 19.8, 1.1, 35.2],
+                            backgroundColor: 'rgba(145, 65, 172, 0.8)',
+                            borderColor: '#9141ac',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '占比 (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 11
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            color: '#2d2d2d',
+                            anchor: 'end',
+                            align: 'right',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            },
+                            formatter: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表9：手机使用与入睡间隔
+            const phoneSleepIntervalCtx = document.getElementById('phoneSleepIntervalChart').getContext('2d');
+            new Chart(phoneSleepIntervalCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['不刷手机', '刷手机30-60分钟', '刷手机超过60分钟'],
+                    datasets: [{
+                        label: '平均入睡间隔（分钟）',
+                        data: [32, 65, 98],
+                        backgroundColor: [
+                            'rgba(38, 162, 105, 0.8)',
+                            'rgba(255, 120, 0, 0.8)',
+                            'rgba(192, 28, 40, 0.8)'
+                        ],
+                        borderColor: [
+                            '#26a269',
+                            '#ff7800',
+                            '#c01c28'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            color: '#2d2d2d',
+                            anchor: 'end',
+                            align: 'top',
+                            font: {
+                                weight: 'bold',
+                                size: 11
+                            },
+                            formatter: function(value) {
+                                return value + '分钟';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '平均入睡间隔: ' + context.raw + '分钟';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 120,
+                            title: {
+                                display: true,
+                                text: '分钟',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表10：活动类型与入睡时间
+            const activitySleepTimeCtx = document.getElementById('activitySleepTimeChart').getContext('2d');
+            new Chart(activitySleepTimeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['高强度脑力活动', '放松活动'],
+                    datasets: [{
+                        label: '闭眼-入睡平均时间（分钟）',
+                        data: [31, 22],
+                        backgroundColor: [
+                            'rgba(192, 28, 40, 0.8)',
+                            'rgba(38, 162, 105, 0.8)'
+                        ],
+                        borderColor: [
+                            '#c01c28',
+                            '#26a269'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            color: '#2d2d2d',
+                            anchor: 'end',
+                            align: 'top',
+                            font: {
+                                weight: 'bold',
+                                size: 11
+                            },
+                            formatter: function(value) {
+                                return value + '分钟';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '闭眼-入睡平均时间: ' + context.raw + '分钟';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 35,
+                            title: {
+                                display: true,
+                                text: '分钟',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表11：睡眠质量自评分布
+            const sleepQualityCtx = document.getElementById('sleepQualityChart').getContext('2d');
+            new Chart(sleepQualityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['全国平均', '00后', '65岁以上'],
+                    datasets: [
+                        {
+                            label: '优秀',
+                            data: [15.2, 12.3, 8.9],
+                            backgroundColor: 'rgba(38, 162, 105, 0.8)',
+                            borderRadius: 3
+                        },
+                        {
+                            label: '良好',
+                            data: [38.7, 36.7, 30.2],
+                            backgroundColor: 'rgba(98, 160, 234, 0.8)',
+                            borderRadius: 3
+                        },
+                        {
+                            label: '一般',
+                            data: [32.1, 35.2, 39.5],
+                            backgroundColor: 'rgba(255, 120, 0, 0.8)',
+                            borderRadius: 3
+                        },
+                        {
+                            label: '较差',
+                            data: [14.0, 15.8, 21.4],
+                            backgroundColor: 'rgba(192, 28, 40, 0.8)',
+                            borderRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '占比 (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 11
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // 图表12：入睡时间与睡眠质量关联
+            const sleepTimeQualityCtx = document.getElementById('sleepTimeQualityChart').getContext('2d');
+            new Chart(sleepTimeQualityCtx, {
+                type: 'line',
+                data: {
+                    labels: ['闭眼-入睡≤15分钟', '闭眼-入睡15-30分钟', '闭眼-入睡>30分钟'],
+                    datasets: [
+                        {
+                            label: '睡眠质量优秀/良好占比',
+                            data: [58.3, 45.2, 32.8],
+                            borderColor: '#26a269',
+                            backgroundColor: 'rgba(38, 162, 105, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#26a269',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        },
+                        {
+                            label: '睡眠质量一般/较差占比',
+                            data: [41.7, 54.8, 67.2],
+                            borderColor: '#c01c28',
+                            backgroundColor: 'rgba(192, 28, 40, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#c01c28',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 11
+                                },
+                                padding: 15
+                            }
+                        },
+                        datalabels: {
+                            color: '#2d2d2d',
+                            anchor: 'end',
+                            align: 'top',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            },
+                            formatter: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '占比 (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
